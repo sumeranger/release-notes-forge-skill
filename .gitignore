@@ -1,0 +1,7 @@
+# generated raw extraction (derivative of git; not SSOT)
+**/raw/
+# rendered sites are derivatives; keep source-of-truth data/ + config only
+# (uncomment next line if you don't want site/ committed)
+# **/site/
+__pycache__/
+*.pyc

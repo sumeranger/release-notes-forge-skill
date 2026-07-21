@@ -1,0 +1,23 @@
+{
+  "name": "release-notes-forge",
+  "id": "release-notes-forge",
+  "owner": {
+    "name": "hank.hsueh"
+  },
+  "metadata": {
+    "description": "Client-facing release notes from git version tags",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "release-notes-forge",
+      "source": "./",
+      "description": "Turn a product repo's git version tags into curated, client-facing release notes — extract, AI-draft + human-review, render an interactive HTML for sales",
+      "version": "0.1.0",
+      "author": {
+        "name": "hank.hsueh"
+      },
+      "keywords": ["release-notes", "changelog", "versioning", "sales", "git-tags"]
+    }
+  ]
+}

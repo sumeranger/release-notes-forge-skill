@@ -1,0 +1,8 @@
+{
+  "name": "release-notes-forge",
+  "description": "Turn a product repo's git version tags into curated, client-facing release notes — extract, AI-draft + human-review, render an interactive HTML for sales",
+  "version": "0.1.0",
+  "author": {
+    "name": "hank.hsueh"
+  }
+}

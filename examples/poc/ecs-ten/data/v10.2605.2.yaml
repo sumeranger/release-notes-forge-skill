@@ -1,0 +1,39 @@
+version: v10.2605.2
+released: 2026-05-15
+prev: v10.2605.1
+product: ECS Ten
+entries:
+- title: 修正平行審核關卡的結案狀態
+  type: fix
+  module: 合約簽核
+  customer_scope: all
+  client_visible: true
+  summary: 修正合約在平行審核關卡狀態不一致時，結案／歸檔狀態可能顯示錯誤的問題。
+  source:
+  - 5e8d4e51
+- title: 停用的使用者與部門以刪除線標示
+  type: improvement
+  module: 使用者顯示
+  customer_scope: all
+  client_visible: true
+  summary: 已停用的使用者與部門在名單及簽核資訊中會以刪除線顯示，避免誤選已失效的對象。
+  source:
+  - 5ebe8772
+- title: 合約範本下載
+  type: feature
+  module: 合約範本
+  customer_scope: all
+  client_visible: true
+  summary: 新增合約範本瀏覽與下載功能，可依範本分類選取並下載標準合約範本。
+  source:
+  - 922d278f
+- title: 修正登入頁多國語系文字
+  type: fix
+  module: 登入
+  customer_scope: all
+  client_visible: true
+  summary: 修正登入頁面部分文字在各語系顯示不正確的問題。
+  source:
+  - 1030b521
+  pbi:
+  - '158182'

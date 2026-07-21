@@ -1,0 +1,54 @@
+version: v8.2607.2
+released: 2026-07-16
+prev: v8.2607.1
+product: ECS Core
+entries:
+  - title: 批次核准防止會辦人誤核主管關卡
+    type: fix
+    module: 合約簽核
+    customer_scope: all
+    client_visible: true
+    summary: 過去批次核准時，具「會辦」身分的人員可能誤核到主管審核關卡；本版已排除並校驗操作者身分，避免越權核准。
+    source: [26f419de8]
+  - title: 離職人員待審案件一覽表載入大幅加速
+    type: improvement
+    module: 報表
+    customer_scope: all
+    client_visible: true
+    summary: 「離職人員待審案件一覽表」過去在資料量大時會載入逾時或非常緩慢；本版重新設計查詢後大幅加速（實測由約 3 分鐘縮短到約 2 秒），可順利開啟。
+    source: [8a9115707, fd32f9812]
+  - title: 選單與權限名稱調整（文件管理→檔案檢索等）
+    type: behavior-change
+    module: 檔案檢索
+    customer_scope: all
+    client_visible: true
+    summary: 部分選單與權限名稱調整：「文件管理」更名為「檔案檢索」、「批次轉換審查人員」更名為「批次轉換案件」，四種語系（繁中、簡中、英、日）同步。功能不變，僅名稱調整。
+    source: [dd59e75af]
+  - title: 群組權限勾選不再被系統預設鎖定
+    type: behavior-change
+    module: 群組管理
+    customer_scope: all
+    client_visible: true
+    summary: 群組新增或編輯時，權限勾選框不再被系統預設鎖定，管理者可自由勾選、調整群組權限。
+    source: [9a68fbf14, 36077df4b]
+  - title: 新增資訊園地管理者權限並將權限群組 140 更名系統管理
+    type: behavior-change
+    module: 權限管理
+    customer_scope: all
+    client_visible: true
+    summary: 新增「資訊園地管理者」權限，並將權限群組 140 更名為「系統管理」，方便辨識與指派。
+    source: [c43fbf4ba]
+  - title: Passkey（免密碼）登入基礎建置
+    type: feature
+    module: 登入
+    customer_scope: all
+    client_visible: false
+    summary: 為後續「Passkey 免密碼登入」功能建立基礎資料結構，屬幕後建置；此版尚無實際登入操作變更。
+    source: [7e92f0c78]
+  - title: 全聯 e-flow 簽核回呼紀錄強化（幕後）
+    type: improvement
+    module: 通知
+    customer_scope: [homeplus]
+    client_visible: false
+    summary: 針對全聯 e-flow 整合，於背景加強簽核回呼的原始資料與來源紀錄，便於日後客服排查問題；不影響一般操作。
+    source: [4430c05e7]

@@ -1,0 +1,82 @@
+version: v10.2606.1
+released: 2026-06-03
+prev: v10.2605.5
+product: ECS Ten
+entries:
+  - title: AI 合約摘要
+    type: feature
+    module: AI 助手
+    customer_scope: all
+    client_visible: true
+    summary: 新增 AI 合約摘要功能，於合約附件預覽中可一鍵產生合約重點摘要，內容漸進顯現，協助快速掌握合約內容。
+    source: [f8427c01, 2818848b]
+  - title: 合約附件線上預覽
+    type: feature
+    module: 附件
+    customer_scope: all
+    client_visible: true
+    summary: 新增合約附件線上預覽功能，支援 PDF、圖片與純文字檔，並依權限把關預覽與下載。
+    source: [ba66a43b]
+  - title: 合約附件表格操作欄重整
+    type: behavior-change
+    module: 附件
+    customer_scope: all
+    client_visible: true
+    summary: 合約附件表格的操作欄整合為預覽／下載／製作用印，原「預覽」欄改為「AI 摘要」欄，點擊可直接展開摘要。
+    source: [9b1c4962]
+  - title: 會辦一覽介面優化
+    type: behavior-change
+    module: 會辦
+    customer_scope: all
+    client_visible: true
+    summary: 會辦一覽改用圖示與狀態色條、新增回覆進度條並提升排版；原狀態「處理中」更名為「回覆中」。
+    source: [f1f2869a]
+  - title: DocuSign 送簽後提醒查收通知信
+    type: improvement
+    module: 通知
+    customer_scope: all
+    client_visible: true
+    summary: 透過 DocuSign 送出簽署後，系統會提醒相關人員留意查收簽署通知信件。
+    source: [938daaea]
+  - title: 結案附件顯示必填標示
+    type: improvement
+    module: 附件
+    customer_scope: all
+    client_visible: true
+    summary: 結案時的必要附件會顯示必填標示，協助使用者完整上傳所需文件。
+    source: [2f6edcb3]
+  - title: 起案上傳附件納入附件異動紀錄
+    type: fix
+    module: 附件
+    customer_scope: all
+    client_visible: true
+    summary: 起案時上傳的附件現在會一併記錄於附件異動紀錄，異動歷程更完整。
+    source: [5c88ef71]
+  - title: 法務分案退回不再殘留審核指派
+    type: fix
+    module: 合約簽核
+    customer_scope: all
+    client_visible: true
+    summary: 修正法務分案關卡退回時，先前指派的審核人、權利歸屬與調閱授權仍殘留的問題，退回後不再保留這些設定。
+    source: [77024521]
+  - title: 修正會辦回覆誤套法務審核驗證
+    type: fix
+    module: 會辦
+    customer_scope: all
+    client_visible: true
+    summary: 修正會辦人員送出回覆時，被誤用法務審核欄位驗證而無法送出的問題。
+    source: [38089e03]
+  - title: 修正切換會辦對象顯示舊資料
+    type: fix
+    module: 會辦
+    customer_scope: all
+    client_visible: true
+    summary: 修正在會辦審核面板切換會辦對象時，可能沿用前一位對象舊資料的問題。
+    source: [1dc30b15]
+  - title: 修正 AI 摘要分析時間顯示錯誤
+    type: fix
+    module: AI 助手
+    customer_scope: all
+    client_visible: true
+    summary: 修正 AI 摘要中分析時間誤顯示為「Invalid Date」的問題。
+    source: [424e46a7]

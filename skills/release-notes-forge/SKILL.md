@@ -1,0 +1,135 @@
+---
+name: release-notes-forge
+description: >
+  Turn a product repo's git version tags into curated, client-facing release
+  notes. Invoke when someone needs "what changed between versions" written for
+  customers (not developers) — a sales-facing changelog, version-diff summary,
+  or "prepare release notes for vX". Three stages: extract (git → functional
+  units), curate (AI drafts business-language YAML, human reviews), render
+  (interactive self-contained HTML). Portable — all project-specific rules live
+  in the product repo's release-notes/.config.yaml, never in the skill.
+---
+
+# release-notes-forge
+
+Sales needs to tell a customer "here's what changed between the version you have
+and the one we're shipping" — in language a legal/department head understands,
+filtered to what *that* customer actually gets. Git has the raw truth but in
+developer language and commit granularity. This skill bridges the gap.
+
+Scripts live at the plugin root. Resolve `../../scripts/<name>.py` against this
+skill's base directory (Claude Code provides it on activation) to get the
+absolute path. Run every stage with `$PWD` at the **product repo root** (the one
+that contains, or will contain, `release-notes/`).
+
+## Core principle: three stages, one seam
+
+```
+① extract (machine)   →   ② curate (AI draft + human review)   →   ③ render
+   git → raw/*.json         data/*.yaml  ← THE SSOT                site HTML
+```
+
+**The YAML in `release-notes/data/` is the single source of truth**, not the
+HTML. HTML is a derivative you regenerate anytime. Humans review the YAML (a few
+lines each), never hand-edit HTML. Non-negotiable — it is what keeps curation
+effort from rotting.
+
+## Layout inside the product repo (committed)
+
+```
+release-notes/
+├── .config.yaml          # project-specific rules (the portability seam)
+├── data/                 # SSOT — curated YAML, one file per version, diffable
+│   └── v8.2607.3.yaml
+└── site/                 # derivative — regenerated; may be .gitignore'd
+    └── index.html
+```
+
+## Stage ① — extract
+
+`python3 <plugin>/scripts/extract.py --config release-notes/.config.yaml --out release-notes/raw`
+
+Pulls **functional units** (not raw commits) per version: merged feature/fix
+branches + PBI-tagged commits, filtered by `.config.yaml`. Deterministic, no AI.
+Emits `raw/<version>.json`. The `feat/* fix/*` merge branches (merged `--no-ff`)
+are the natural feature boundaries; include/exclude patterns drop plumbing
+(dockerfile, tests, mocks, CI, docs).
+
+## Stage ② — curate (the value stage)
+
+For each `raw/<version>.json`, draft `data/<version>.yaml`, translating
+engineering language to business language and classifying each entry. **Then a
+human (PM / sales) reviews.** Never auto-publish without review. Read commit
+bodies with `git -C <repo_path> show <hash>` when a unit is unclear.
+
+Per-entry schema:
+
+```yaml
+- title: 批次核准防止會辦人誤核主管關卡
+  type: feature | improvement | fix | behavior-change   # behavior-change = ⚠ customer-sensitive
+  module: 合約簽核
+  customer_scope: all            # or [homeplus] when clearly customer-specific
+  client_visible: true           # false = kept but marked "幕後強化"; pure-internal is dropped
+  audience: admin                # optional; admin = 系統管理員 badge (not a general-user capability)
+  summary: 一句話，客戶讀得懂「對我的影響」
+  source: [26f419de8]            # hashes; multiple = deduped from several commits
+```
+
+Curation rules:
+- **Dedupe** units describing one change into one entry (list all hashes in `source`).
+- **Strip jargon** — the reader is a legal/department head, not an engineer.
+- Prefer **`behavior-change`** when a rename / permission-default / workflow shift
+  is involved — customers fear these most.
+- **Drop pure-internal** work (build/CI/tests/refactor) and **feature-flagged /
+  engineering-mode experiments not yet enabled for customers** (e.g. a Passkey
+  spike behind an engineering toggle is internal until it actually ships to users).
+- Set **`audience: admin`** for capabilities only an admin sees, so sales don't
+  present them as general-user features.
+- Always emit a file per version, even if `entries: []`.
+
+## Stage ②·5 — back-fill PBI (optional, automatic)
+
+`python3 <plugin>/scripts/backfill_pbi.py --config release-notes/.config.yaml --data release-notes/data`
+
+Resolves each entry's `source` commits and attaches any numeric PBI id found in
+the messages, so cards show a `#PBI` badge sales cross-reference. Idempotent;
+entries whose commits carried no PBI simply get none.
+
+## Stage ③ — render
+
+`python3 <plugin>/scripts/render.py --config release-notes/.config.yaml --data release-notes/data --out release-notes/site/index.html`
+
+One self-contained HTML: version-range picker, customer/module/type filters,
+search, behavior-change highlighting, admin/PBI badges, and **export current
+view** (client-side — generates a standalone HTML to hand a client; data never
+leaves). Content-only output — works opened directly or wrapped by an Artifact
+publisher.
+
+## Config schema (`release-notes/.config.yaml`)
+
+```yaml
+product: ECS Core
+repo_path: .                          # the product repo itself
+tag_pattern: '^v8\.\d{4}\.\d+$'       # base version tags only
+has_customers: true                   # per-customer builds?
+customer_suffix_pattern: '_(?P<customer>[a-z0-9]+)$'
+known_customers: [ltc, h2u, homeplus, formosapharma]
+functional_unit:
+  merge_branch_include: ['^feat(ure)?/', '^fix/', '^chore/rename']
+  merge_branch_exclude: ['dockerfile', 'test', 'mock', 'docs?/']
+  pbi_pattern: '#(pbi)?\d+'
+range: {from_tag: v8.2605.1, to_tag: v8.2607.3}   # omit to cover all tags
+```
+
+Two worked examples (real curated output) live at `examples/poc/ecscore/` and
+`examples/poc/ecs-ten/` in the plugin — different version schemes (v8 vs v10),
+customer suffixes vs single SaaS, different commit conventions — proving the
+config is the only thing that changes between projects.
+
+## Publish (phase 2, optional)
+
+The `data/*.yaml` schema is the stable seam. Today stage ③ renders static HTML;
+later a central internal web service can consume the identical YAML (git = SSOT,
+service DB = projection rebuilt from an idempotent, authenticated POST on tag).
+The skill's output never changes. Do not build the service before the static
+flow proves sales will use it.

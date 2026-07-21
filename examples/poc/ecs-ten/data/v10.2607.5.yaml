@@ -1,0 +1,6 @@
+version: v10.2607.5
+released: 2026-07-17
+prev: v10.2607.4
+product: ECS Ten
+# Passkey / Auth Hub 綁定屬工程模式內部測試，未對客戶開通 → 不列入客戶版本說明
+entries: []

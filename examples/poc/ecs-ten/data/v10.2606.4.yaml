@@ -1,0 +1,12 @@
+version: v10.2606.4
+released: 2026-06-16
+prev: v10.2606.3
+product: ECS Ten
+entries:
+  - title: AI 摘要與審閱可選擇輸出語言
+    type: improvement
+    module: AI 助手
+    customer_scope: all
+    client_visible: true
+    summary: AI 摘要與 AI 審閱共用單一語言下拉，可選擇以繁體中文或英文輸出結果。
+    source: [4b75229f]

@@ -1,0 +1,12 @@
+version: v10.2605.5
+released: 2026-05-22
+prev: v10.2605.4
+product: ECS Ten
+entries:
+  - title: 批次審核支援法務分案關卡
+    type: feature
+    module: 批次審核
+    customer_scope: all
+    client_visible: true
+    summary: 批次審核新增支援法務分案關卡，可在批次作業中逐案設定後續關卡的審核人。
+    source: [d63f0f3f]
