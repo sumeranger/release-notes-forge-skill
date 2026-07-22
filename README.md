@@ -19,6 +19,9 @@ Northwind / Fabrikam / Tailspin as customers) and showcases every feature:
 ⚠️ behaviour-change highlighting, 🔒 admin-only badges, #PBI cross-reference
 badges, per-customer scoping, and behind-the-scenes ("幕後強化") entries.
 
+Prefer email? The same data also renders to **Markdown** for a mail thread — see
+[`examples/demo/preview.md`](examples/demo/preview.md) (`render_md.py`).
+
 ## Why
 
 Git changelog tools are abundant but developer-facing (commit granularity,

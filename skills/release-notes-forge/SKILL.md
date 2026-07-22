@@ -103,8 +103,18 @@ entries whose commits carried no PBI simply get none.
 One self-contained HTML: version-range picker, customer/module/type filters,
 search, behavior-change highlighting, admin/PBI badges, and **export current
 view** (client-side — generates a standalone HTML to hand a client; data never
-leaves). Content-only output — works opened directly or wrapped by an Artifact
-publisher.
+leaves). Content-only by default; add `--standalone` for a full HTML document to
+host or open directly.
+
+## Stage ③b — render Markdown (for email)
+
+`python3 scripts/render_md.py --config release-notes/.config.yaml --data release-notes/data`
+
+Same SSOT, email-friendly Markdown for a mail thread. Prints to stdout (or `--out
+file.md`). Filter the slice a customer should get:
+`--from` / `--to` (version range), `--customer <name>`, `--types behavior-change,feature`,
+`--include-internal`. Groups by version then change type, with ⚠ / 🔒 / #PBI /
+限客戶 markers — same classification as the HTML.
 
 ## Config schema (`release-notes/.config.yaml`)
 
