@@ -23,7 +23,7 @@ entries:
     module: 系統管理
     customer_scope: all
     client_visible: true
-    audience: admin
+    audience: 系統管理員
     summary: 新增集中式「系統管理中心」，提供功能開關與系統資訊的統一入口。
     source: [f2a3b4c]
   - title: Northwind 專屬匯入格式修正

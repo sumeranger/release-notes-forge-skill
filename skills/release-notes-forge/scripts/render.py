@@ -299,7 +299,7 @@ TEMPLATE = r"""<style>
     var scope=(DATA.has_customers && Array.isArray(e.customer_scope))
       ? '<span class="rnf-scope">限 '+e.customer_scope.map(esc).join(", ")+'</span>' : "";
     var internal=e.client_visible===false?'<span class="rnf-hidden-flag">幕後強化</span>':"";
-    var admin=e.audience==="admin"?'<span class="rnf-admin">🔒 系統管理員</span>':"";
+    var admin=e.audience?'<span class="rnf-admin">🔒 '+esc(e.audience)+'</span>':"";
     var pbi=(e.pbi||[]).map(function(n){return '<span class="rnf-pbi">#'+esc(n)+'</span>';}).join("");
     var src=(e.source||[]).map(function(h){return "<code>"+esc(h)+"</code>";}).join("");
     return '<article class="'+cls+'">'

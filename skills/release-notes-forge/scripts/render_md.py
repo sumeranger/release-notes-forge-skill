@@ -51,8 +51,8 @@ def in_range(order: list[str], version: str, frm: str | None, to: str | None) ->
 
 def entry_line(e: dict, has_customers: bool) -> str:
     marks = []
-    if e.get("audience") == "admin":
-        marks.append("🔒 系統管理員")
+    if e.get("audience"):
+        marks.append("🔒 " + str(e["audience"]))
     for n in e.get("pbi", []):
         marks.append(f"#{n}")
     scope = e.get("customer_scope")

@@ -5,3 +5,19 @@ repo_path: .
 tag_pattern: '^v3\.\d{4}\.\d+$'
 has_customers: true
 known_customers: [northwind, fabrikam, tailspin]
+audiences: [系統管理員]          # this product's only visibility tier
+foreign_products: []            # no other product shares this repo
+modules:                        # controlled module vocabulary
+  - 合約簽核
+  - 合約清單
+  - 附件
+  - AI 助手
+  - 報表儀表板
+  - 權限管理
+  - 系統管理
+  - 通知
+  - 檔案檢索
+  - 匯入匯出
+  - 使用者顯示
+  - 行動版
+  - 稽核
