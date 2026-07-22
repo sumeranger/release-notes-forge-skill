@@ -66,14 +66,14 @@ bodies with `git -C <repo_path> show <hash>` when a unit is unclear.
 Per-entry schema:
 
 ```yaml
-- title: 批次核准防止會辦人誤核主管關卡
+- title: 系統管理中心
   type: feature | improvement | fix | behavior-change   # behavior-change = ⚠ customer-sensitive
-  module: 合約簽核
-  customer_scope: all            # or [homeplus] when clearly customer-specific
+  module: 系統管理
+  customer_scope: all            # or [northwind] when clearly customer-specific
   client_visible: true           # false = kept but marked "幕後強化"; pure-internal is dropped
   audience: admin                # optional; admin = 系統管理員 badge (not a general-user capability)
   summary: 一句話，客戶讀得懂「對我的影響」
-  source: [26f419de8]            # hashes; multiple = deduped from several commits
+  source: [f2a3b4c]              # hashes; multiple = deduped from several commits
 ```
 
 Curation rules:
@@ -109,17 +109,17 @@ publisher.
 ## Config schema (`release-notes/.config.yaml`)
 
 ```yaml
-product: ECS Core
+product: Contoso 合約雲
 repo_path: .                          # the product repo itself
-tag_pattern: '^v8\.\d{4}\.\d+$'       # base version tags only
+tag_pattern: '^v3\.\d{4}\.\d+$'       # base version tags only
 has_customers: true                   # per-customer builds?
 customer_suffix_pattern: '_(?P<customer>[a-z0-9]+)$'
-known_customers: [ltc, h2u, homeplus, formosapharma]
+known_customers: [northwind, fabrikam, tailspin]
 functional_unit:
   merge_branch_include: ['^feat(ure)?/', '^fix/', '^chore/rename']
   merge_branch_exclude: ['dockerfile', 'test', 'mock', 'docs?/']
   pbi_pattern: '#(pbi)?\d+'
-range: {from_tag: v8.2605.1, to_tag: v8.2607.3}   # omit to cover all tags
+range: {from_tag: v3.2604.1, to_tag: v3.2607.1}   # omit to cover all tags
 ```
 
 Two worked examples (real curated output) live in the source repo

@@ -71,9 +71,9 @@ Everything project-specific lives in the product repo's
 `release-notes/.config.yaml` — tag pattern, customer model, branch include/
 exclude, PBI pattern. The scripts and skill never change between projects.
 
-`examples/poc/` holds two real worked outputs — **ECS Core** (v8, per-customer
-builds) and **ECS Ten** (v10, single SaaS) — with different tag schemes and
-commit conventions, demonstrating the config is the only difference.
+`examples/demo/` holds a complete worked output on fictional data — a `.config.yaml`
+plus per-version `data/*.yaml` and the rendered `preview.html` — so you can see the
+whole pipeline's shape (config → SSOT → HTML) before pointing it at a real repo.
 
 ## Rendered output features
 
