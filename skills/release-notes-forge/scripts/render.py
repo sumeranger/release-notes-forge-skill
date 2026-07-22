@@ -134,6 +134,9 @@ TEMPLATE = r"""<style>
 .rnf-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
   padding:15px 17px;box-shadow:var(--shadow);position:relative}
 .rnf-card.behavior{border-left:3px solid var(--behavior-edge)}
+.rnf-card.internal{border-style:dashed;opacity:.72}
+.rnf-card.internal .rnf-hidden-flag{font-style:normal;color:var(--ink-soft);
+  background:var(--surface-2);border:1px dashed var(--line);padding:2px 8px;border-radius:6px}
 .rnf-cardtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px}
 .rnf-type{font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;letter-spacing:.02em}
 .rnf-type.feature{color:var(--feature);background:var(--feature-bg)}
@@ -197,8 +200,15 @@ TEMPLATE = r"""<style>
     </div>
 
     <div class="rnf-ctl">
+      <label>檢視範圍</label>
+      <button class="rnf-chip" id="rnfInternal" type="button" aria-pressed="false">
+        顯示內部／工程項目</button>
+      <p class="rnf-hint" id="rnfInternalHint"></p>
+    </div>
+
+    <div class="rnf-ctl">
       <button class="rnf-export" id="rnfExport" type="button">匯出目前檢視</button>
-      <p class="rnf-hint">依目前篩選產生一份獨立 HTML，可直接寄給客戶。</p>
+      <p class="rnf-hint">依目前篩選產生一份獨立 HTML，可直接寄給客戶（不含內部項）。</p>
     </div>
   </aside>
 
@@ -268,8 +278,7 @@ TEMPLATE = r"""<style>
     var i=order.indexOf(v.version);
     return i>=hi&&i<=lo;
   }
-  function entryVisible(e){
-    if(!state.showInternal && e.client_visible===false) return false;
+  function passesOtherFilters(e){  // everything except the internal/client_visible gate
     if(!state.types[e.type]) return false;
     if(state.module!=="all" && e.module!==state.module) return false;
     if(DATA.has_customers && state.customer!=="all"){
@@ -284,6 +293,17 @@ TEMPLATE = r"""<style>
     }
     return true;
   }
+  function entryVisible(e){
+    if(!state.showInternal && e.client_visible===false) return false;
+    return passesOtherFilters(e);
+  }
+  function hiddenInRange(){  // internal entries currently hidden by the toggle
+    var n=0;
+    versions.filter(inRange).forEach(function(v){
+      (v.entries||[]).forEach(function(e){
+        if(e.client_visible===false && passesOtherFilters(e)) n++;});});
+    return n;
+  }
   function filtered(){
     return versions.filter(inRange).map(function(v){
       return {version:v.version,released:v.released,
@@ -295,10 +315,11 @@ TEMPLATE = r"""<style>
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
   function card(e){
-    var cls="rnf-card"+(e.type==="behavior-change"?" behavior":"");
+    var isInternal=e.client_visible===false;
+    var cls="rnf-card"+(e.type==="behavior-change"?" behavior":"")+(isInternal?" internal":"");
     var scope=(DATA.has_customers && Array.isArray(e.customer_scope))
       ? '<span class="rnf-scope">限 '+e.customer_scope.map(esc).join(", ")+'</span>' : "";
-    var internal=e.client_visible===false?'<span class="rnf-hidden-flag">幕後強化</span>':"";
+    var internal=isInternal?'<span class="rnf-hidden-flag">'+esc(e.hidden_reason||"幕後強化")+'</span>':"";
     var admin=e.audience?'<span class="rnf-admin">🔒 '+esc(e.audience)+'</span>':"";
     var pbi=(e.pbi||[]).map(function(n){return '<span class="rnf-pbi">#'+esc(n)+'</span>';}).join("");
     var src=(e.source||[]).map(function(h){return "<code>"+esc(h)+"</code>";}).join("");
@@ -333,6 +354,12 @@ TEMPLATE = r"""<style>
         +'<div class="rnf-cards">'+v.entries.map(card).join("")+'</div></section>';
     });
     list.innerHTML=html||'<div class="rnf-empty">此篩選條件下沒有變動項目。</div>';
+
+    var nHidden=hiddenInRange();
+    $("rnfInternalHint").textContent = state.showInternal
+      ? "已顯示 "+nHidden+" 項內部／工程項目（一般不對客戶呈現）"
+      : (nHidden>0 ? "另有 "+nHidden+" 項內部／工程項目已隱藏，點上方展開"
+                   : "此區間無內部／工程項目");
   }
   function stat(n,l,warn){return '<div class="rnf-stat'+(warn?" warn":"")+'"><b>'+n+'</b><span>'+l+'</span></div>';}
 
@@ -345,6 +372,9 @@ TEMPLATE = r"""<style>
   var searchT;
   $("rnfSearch").addEventListener("input",function(){var v=this.value;
     clearTimeout(searchT);searchT=setTimeout(function(){state.search=v;render();},120);});
+  $("rnfInternal").addEventListener("click",function(){
+    state.showInternal=!state.showInternal;
+    this.setAttribute("aria-pressed",String(state.showInternal));render();});
 
   // ----- export (做法 B) -----
   $("rnfExport").addEventListener("click",function(){

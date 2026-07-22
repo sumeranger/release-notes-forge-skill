@@ -70,7 +70,8 @@ Per-entry schema:
   type: feature | improvement | fix | behavior-change   # behavior-change = ⚠ customer-sensitive
   module: 系統管理
   customer_scope: all            # or [northwind] when clearly customer-specific
-  client_visible: true           # false = kept but marked "幕後強化"; pure-internal is dropped
+  client_visible: true           # false = hidden by default, revealed by the viewer's toggle
+  hidden_reason: 工程模式          # when client_visible:false — why (工程模式/內部重構/系統整合…)
   audience: admin                # optional; admin = 系統管理員 badge (not a general-user capability)
   summary: 一句話，客戶讀得懂「對我的影響」
   source: [f2a3b4c]              # hashes; multiple = deduped from several commits
@@ -81,15 +82,21 @@ Curation rules:
 - **Strip jargon** — the reader is a legal/department head, not an engineer.
 - Prefer **`behavior-change`** when a rename / permission-default / workflow shift
   is involved — customers fear these most.
-- **Drop pure-internal** work (build/CI/tests/refactor) and **feature-flagged /
-  engineering-mode experiments not yet enabled for customers** (e.g. a Passkey
-  spike behind an engineering toggle is internal until it actually ships to users).
+- **Keep important changes, hide the internal ones — don't lose them.** Internal /
+  refactor / infrastructure work and **feature-flagged / engineering-mode experiments
+  not yet shipped to customers** (e.g. a Passkey spike behind an engineering toggle)
+  stay in the data as `client_visible: false` with a `hidden_reason`
+  (工程模式 / 內部重構 / 系統整合 …). They are **hidden by default** and revealed by the
+  viewer's "顯示內部／工程項目" toggle — so every notable change is captured, but sales
+  see only the customer-facing set. **Drop entirely only true trivia** with no
+  reviewable value: typo fixes, version bumps, copyright-tool tweaks, pure build/CI
+  config.
 - **`audience` is product-specific — declared in config `audiences:`.** Only set
   `audience` to a value listed there; if the list is empty the product has no
   visibility tiers (e.g. everything is governed by a permission registry) so
-  **never tag audience**. Treat a product's *engineering-mode / RD-internal* tier
-  as not-yet-shipped → **drop** (same as any feature-flagged experiment), don't
-  emit it as an audience.
+  **never tag audience**. A product's *engineering-mode / RD-internal* tier is
+  not-yet-shipped → keep it as `client_visible: false` + `hidden_reason: 工程模式`
+  (hidden by default), don't emit it as an audience.
 - **Foreign products (`foreign_products:` in config).** When repos are shared, this
   repo's history contains other products' work. A change that belongs to a listed
   foreign product is **not** this product's release note — **drop it by default**

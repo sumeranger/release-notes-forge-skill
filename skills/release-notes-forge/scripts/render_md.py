@@ -59,7 +59,7 @@ def entry_line(e: dict, has_customers: bool) -> str:
     if has_customers and isinstance(scope, list):
         marks.append("限 " + "、".join(str(s) for s in scope))
     if e.get("client_visible") is False:
-        marks.append("幕後強化")
+        marks.append(e.get("hidden_reason") or "幕後強化")
     module = f"（{e['module']}）" if e.get("module") else ""
     tail = ("　" + "　".join(marks)) if marks else ""
     return f"- **{e.get('title','')}**{module}{tail}\n  {e.get('summary','')}"
