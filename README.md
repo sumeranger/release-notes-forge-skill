@@ -29,14 +29,14 @@ just a local checkout of the remote, not a local-only origin.
 
 ```bash
 # Step 1 (shell): clone the remote to a stable location
-git clone ssh://git@gitlab.webpat.co:2222/hank.hsueh/release-notes-forge.git \
-  <path-of-your-choice>
+git clone ssh://git@gitlab.webpat.co:2222/hank.hsueh/release-notes-forge-skill.git \
+  ~/repo/release-notes-forge-skill
 ```
 
 ```
 # Step 2 (Claude Code): add the clone + install
-/plugin marketplace add <path-of-your-choice>
-/plugin install release-notes-forge@release-notes-forge
+/plugin marketplace add ~/repo/release-notes-forge-skill
+/plugin install release-notes-forge@release-notes-forge-skill
 ```
 
 Update later: `git pull` in the clone, then `/plugin update`.
