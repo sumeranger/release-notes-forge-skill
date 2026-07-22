@@ -88,6 +88,23 @@ Curation rules:
   present them as general-user features.
 - Always emit a file per version, even if `entries: []`.
 
+**`module` — reuse the controlled vocabulary (kills drift).** The config's
+`modules:` list is the canonical set. Every entry's `module` MUST be one of them —
+map the change to the closest existing module, do **not** invent a finer synonym
+(no `審核作業`/`分案流程` when `合約簽核` exists; no `郵件通知` when `通知` exists).
+Only when a change belongs to a genuinely new business area with no fit: propose a
+new module, **list it in your report for human review**, and on approval append it
+to `config modules:` (the vocabulary only grows, never silently renamed).
+`python3 scripts/modules.py --config … --data …` reports any module not in the vocab.
+
+**`customer_scope` — detect signals; when unsure, ask, don't guess `all`.** A wrong
+`all` can show customer A a customer-B feature (a red line). Look for binding
+signals: a `known_customers` name in the branch/commit/body, a `Customization/<customer>/`
+path, `CustomAction` / vendor-specific config keys, customer-suffixed files. If a
+clear signal → scope to that customer. **No signal at all → `all`.** A signal but
+ambiguous scope → set `customer_scope: review` and flag it for the human — never
+silently default to `all`.
+
 ## Stage ②·5 — back-fill PBI (optional, automatic)
 
 `python3 scripts/backfill_pbi.py --config release-notes/.config.yaml --data release-notes/data`
@@ -130,14 +147,18 @@ functional_unit:
   merge_branch_exclude: ['dockerfile', 'test', 'mock', 'docs?/']
   pbi_pattern: '#(pbi)?\d+'
 range: {from_tag: v3.2604.1, to_tag: v3.2607.1}   # omit to cover all tags
+modules:                              # controlled module vocabulary (grows via review)
+  - 合約簽核
+  - 通知
+  - 報表
+  - 系統管理
 ```
 
-Two worked examples (real curated output) live in the source repo
-(`ecs-services1/release-notes-forge-skill`) under `examples/poc/ecscore/` and
-`examples/poc/ecs-ten/` — different version schemes (v8 vs v10), customer
-suffixes vs single SaaS, different commit conventions — proving the config is the
-only thing that changes between projects. (`npx skills add` installs only the
-skill directory, so these examples stay in the repo, not in your project.)
+A complete worked example (fictional data) lives in the source repo
+(`ecs-services1/release-notes-forge-skill`) under `examples/demo/` — config +
+per-version `data/*.yaml` + rendered `preview.html` / `preview.md` — showing the
+whole pipeline's shape. (`npx skills add` installs only the skill directory, so
+the example stays in the repo, not in your project.)
 
 ## Publish (phase 2, optional)
 
