@@ -17,10 +17,11 @@ and the one we're shipping" — in language a legal/department head understands,
 filtered to what *that* customer actually gets. Git has the raw truth but in
 developer language and commit granularity. This skill bridges the gap.
 
-Scripts live at the plugin root. Resolve `../../scripts/<name>.py` against this
-skill's base directory (Claude Code provides it on activation) to get the
-absolute path. Run every stage with `$PWD` at the **product repo root** (the one
-that contains, or will contain, `release-notes/`).
+This skill is self-contained: its scripts live in `scripts/` next to this file.
+Resolve `scripts/<name>.py` against this skill's base directory (the agent
+provides it on activation) to get the absolute path. Run every stage with `$PWD`
+at the **product repo root** (the one that contains, or will contain,
+`release-notes/`).
 
 ## Core principle: three stages, one seam
 
@@ -47,7 +48,7 @@ release-notes/
 
 ## Stage ① — extract
 
-`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/extract.py --config release-notes/.config.yaml --out release-notes/raw`
+`python3 scripts/extract.py --config release-notes/.config.yaml --out release-notes/raw`
 
 Pulls **functional units** (not raw commits) per version: merged feature/fix
 branches + PBI-tagged commits, filtered by `.config.yaml`. Deterministic, no AI.
@@ -89,7 +90,7 @@ Curation rules:
 
 ## Stage ②·5 — back-fill PBI (optional, automatic)
 
-`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/backfill_pbi.py --config release-notes/.config.yaml --data release-notes/data`
+`python3 scripts/backfill_pbi.py --config release-notes/.config.yaml --data release-notes/data`
 
 Resolves each entry's `source` commits and attaches any numeric PBI id found in
 the messages, so cards show a `#PBI` badge sales cross-reference. Idempotent;
@@ -97,7 +98,7 @@ entries whose commits carried no PBI simply get none.
 
 ## Stage ③ — render
 
-`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/render.py --config release-notes/.config.yaml --data release-notes/data --out release-notes/site/index.html`
+`python3 scripts/render.py --config release-notes/.config.yaml --data release-notes/data --out release-notes/site/index.html`
 
 One self-contained HTML: version-range picker, customer/module/type filters,
 search, behavior-change highlighting, admin/PBI badges, and **export current
@@ -121,10 +122,12 @@ functional_unit:
 range: {from_tag: v8.2605.1, to_tag: v8.2607.3}   # omit to cover all tags
 ```
 
-Two worked examples (real curated output) live at `examples/poc/ecscore/` and
-`examples/poc/ecs-ten/` in the plugin — different version schemes (v8 vs v10),
-customer suffixes vs single SaaS, different commit conventions — proving the
-config is the only thing that changes between projects.
+Two worked examples (real curated output) live in the source repo
+(`ecs-services1/release-notes-forge-skill`) under `examples/poc/ecscore/` and
+`examples/poc/ecs-ten/` — different version schemes (v8 vs v10), customer
+suffixes vs single SaaS, different commit conventions — proving the config is the
+only thing that changes between projects. (`npx skills add` installs only the
+skill directory, so these examples stay in the repo, not in your project.)
 
 ## Publish (phase 2, optional)
 

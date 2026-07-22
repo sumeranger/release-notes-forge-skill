@@ -1,15 +1,15 @@
 # release-notes-forge
 
-A Claude Code plugin that turns a product repo's **git version tags** into
-**curated, client-facing release notes** — the "what changed between versions"
-a salesperson shows a customer, in business language, filtered to what that
-customer actually gets.
+An [agent skill](https://github.com/vercel-labs/skills) that turns a product
+repo's **git version tags** into **curated, client-facing release notes** — the
+"what changed between versions" a salesperson shows a customer, in business
+language, filtered to what that customer actually gets.
 
 ## Why
 
 Git changelog tools are abundant but developer-facing (commit granularity,
 engineering language). The hard part of a *customer* release note is not
-extraction — it's **translation + curation**. This plugin splits the job into
+extraction — it's **translation + curation**. This skill splits the job into
 three stages and puts the human where they add value (reviewing a short YAML),
 not where they don't (hand-editing HTML).
 
@@ -22,39 +22,34 @@ not where they don't (hand-editing HTML).
 
 ## Install
 
-The canonical source is the remote git repo. Clone it (to any location you like),
-then register the clone as a marketplace — `/plugin marketplace add` does not
-accept `ssh://` URLs, so the two-step clone-then-add is required; the clone is
-just a local checkout of the remote, not a local-only origin.
+Installed with the [Skills CLI](https://github.com/vercel-labs/skills) straight
+from the git remote — no central registry, no clone step. It pulls over your
+existing SSH access to the private GitLab.
 
 ```bash
-# Step 1 (shell): clone the remote to a stable location
-git clone ssh://git@gitlab.webpat.co:2222/hank.hsueh/release-notes-forge-skill.git \
-  ~/repo/release-notes-forge-skill
+# into the current project (./.<agent>/skills/), or add --global for ~
+npx skills add ssh://git@gitlab.webpat.co:2222/ecs-services1/release-notes-forge-skill.git
 ```
 
-```
-# Step 2 (Claude Code): add the clone + install
-/plugin marketplace add ~/repo/release-notes-forge-skill
-/plugin install release-notes-forge@release-notes-forge-skill
-```
+The skill is **self-contained** — its `scripts/` ship inside the skill directory,
+so the extract / render / back-fill tooling installs alongside `SKILL.md`. Update
+later by re-running the same `npx skills add`.
 
-Update later: `git pull` in the clone, then `/plugin update`.
-
-Then, from any product repo, invoke the `release-notes-forge` skill (or ask
-Claude to "prepare client release notes for <version range>").
+Then, from any product repo, invoke the `release-notes-forge` skill (or ask your
+agent to "prepare client release notes for <version range>").
 
 ## Usage (run with $PWD at the product repo)
 
-`${CLAUDE_PLUGIN_ROOT}` is set by Claude Code to the installed plugin's path — no
-machine-specific path is baked in anywhere.
+Scripts resolve against the installed skill's directory — no machine-specific
+path is baked in anywhere. `$S` below is wherever the Skills CLI placed the skill
+(e.g. `.claude/skills/release-notes-forge`).
 
 ```bash
-P="${CLAUDE_PLUGIN_ROOT}"   # resolved by Claude Code at run time
-python3 "$P/scripts/extract.py"      --config release-notes/.config.yaml --out  release-notes/raw
+S="<installed-skill-dir>"
+python3 "$S/scripts/extract.py"      --config release-notes/.config.yaml --out  release-notes/raw
 # … AI drafts release-notes/data/*.yaml, a human reviews …
-python3 "$P/scripts/backfill_pbi.py" --config release-notes/.config.yaml --data release-notes/data
-python3 "$P/scripts/render.py"       --config release-notes/.config.yaml --data release-notes/data \
+python3 "$S/scripts/backfill_pbi.py" --config release-notes/.config.yaml --data release-notes/data
+python3 "$S/scripts/render.py"       --config release-notes/.config.yaml --data release-notes/data \
                                      --out release-notes/site/index.html
 ```
 
