@@ -1,0 +1,7 @@
+# DEMO — 全虛構資料，用於預覽/宣傳，非真實產品。
+# Contoso 是產品名、Northwind/Fabrikam/Tailspin 是客戶名，皆為業界通用的虛構公司名。
+product: Contoso 合約雲
+repo_path: .
+tag_pattern: '^v3\.\d{4}\.\d+$'
+has_customers: true
+known_customers: [northwind, fabrikam, tailspin]

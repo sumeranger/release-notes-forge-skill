@@ -1,0 +1,27 @@
+version: v3.2606.2
+released: 2026-06-20
+prev: v3.2606.1
+product: Contoso 合約雲
+entries:
+  - title: 合約清單載入大幅加速
+    type: improvement
+    module: 合約清單
+    customer_scope: all
+    client_visible: true
+    summary: 合約清單在資料量大時原本可能載入逾時；本版重寫查詢後大幅加速（實測約 30 秒縮短到約 2 秒）。
+    source: [a7b8c9d]
+    pbi: ['20388']
+  - title: 附件線上預覽
+    type: feature
+    module: 附件
+    customer_scope: all
+    client_visible: true
+    summary: 合約附件（PDF、圖片、Office 檔）可直接在瀏覽器預覽，不必先下載。
+    source: [b8c9d0e]
+  - title: 稽核日誌強化
+    type: improvement
+    module: 稽核
+    customer_scope: all
+    client_visible: false
+    summary: 於背景擴充操作稽核紀錄的欄位與保存範圍，便於日後查核；不影響一般操作。
+    source: [c9d0e1f]

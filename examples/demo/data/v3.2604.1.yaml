@@ -1,0 +1,20 @@
+version: v3.2604.1
+released: 2026-04-15
+prev: v3.2603.2
+product: Contoso 合約雲
+entries:
+  - title: 起案重複偵測
+    type: feature
+    module: 合約簽核
+    customer_scope: all
+    client_visible: true
+    summary: 起案時若偵測到疑似重複的既有合約，會即時提醒，避免重複建案。
+    source: [a1b2c3d]
+    pbi: ['20120']
+  - title: 行動版簽核體驗優化
+    type: improvement
+    module: 行動版
+    customer_scope: all
+    client_visible: true
+    summary: 手機簽核畫面重新排版，按鈕更大、關鍵資訊一屏可見，簽核更順手。
+    source: [b2c3d4e]

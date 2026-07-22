@@ -1,0 +1,19 @@
+version: v3.2605.1
+released: 2026-05-12
+prev: v3.2604.1
+product: Contoso 合約雲
+entries:
+  - title: 到期續約風險儀表板
+    type: feature
+    module: 報表儀表板
+    customer_scope: all
+    client_visible: true
+    summary: 新增儀表板一覽即將到期與續約風險的合約，依風險高低分色，協助提前處理。
+    source: [c3d4e5f]
+  - title: Fabrikam／Tailspin 專屬簽核關卡
+    type: feature
+    module: 合約簽核
+    customer_scope: [fabrikam, tailspin]
+    client_visible: true
+    summary: 依 Fabrikam 與 Tailspin 的內控需求，新增其專屬的加簽關卡設定。
+    source: [d4e5f6a]

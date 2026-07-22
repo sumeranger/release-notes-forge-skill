@@ -1,0 +1,35 @@
+version: v3.2607.1
+released: 2026-07-10
+prev: v3.2606.2
+product: Contoso 合約雲
+entries:
+  - title: 合約 AI 摘要
+    type: feature
+    module: AI 助手
+    customer_scope: all
+    client_visible: true
+    summary: 開啟合約可一鍵產生 AI 重點摘要，快速掌握主要條款與金額，節省逐頁閱讀時間。
+    source: [d0e1f2a]
+    pbi: ['20431']
+  - title: 選單更名：文件庫 → 合約檢索
+    type: behavior-change
+    module: 檔案檢索
+    customer_scope: all
+    client_visible: true
+    summary: 「文件庫」選單更名為「合約檢索」，四種語系同步；功能不變，僅名稱調整。
+    source: [e1f2a3b]
+  - title: 系統管理中心
+    type: feature
+    module: 系統管理
+    customer_scope: all
+    client_visible: true
+    audience: admin
+    summary: 新增集中式「系統管理中心」，提供功能開關與系統資訊的統一入口。
+    source: [f2a3b4c]
+  - title: Northwind 專屬匯入格式修正
+    type: fix
+    module: 匯入匯出
+    customer_scope: [northwind]
+    client_visible: true
+    summary: 修正 Northwind 專屬合約匯入範本在特定欄位對應錯誤的問題。
+    source: [a3b4c5d]

@@ -5,6 +5,18 @@ repo's **git version tags** into **curated, client-facing release notes** — th
 "what changed between versions" a salesperson shows a customer, in business
 language, filtered to what that customer actually gets.
 
+## 👀 Live preview
+
+**[Open the interactive demo →](https://claude.ai/code/artifact/14fec140-0339-42a1-920f-b1b7f04074f6)**
+
+See what the skill produces before you install: pick a version range, filter by
+customer / module / change-type, and export a client-ready HTML. The demo uses
+**fictional data** (Contoso 合約雲 with Northwind / Fabrikam / Tailspin as
+customers) — it showcases every feature: ⚠️ behaviour-change highlighting,
+🔒 admin-only badges, #PBI cross-reference badges, per-customer scoping, and
+behind-the-scenes ("幕後強化") entries. The rendered file also lives in the repo
+at [`examples/demo/preview.html`](examples/demo/preview.html).
+
 ## Why
 
 Git changelog tools are abundant but developer-facing (commit granularity,

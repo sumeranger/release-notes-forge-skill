@@ -1,0 +1,20 @@
+version: v3.2606.1
+released: 2026-06-05
+prev: v3.2605.1
+product: Contoso 合約雲
+entries:
+  - title: 群組權限預設改為不鎖定
+    type: behavior-change
+    module: 權限管理
+    customer_scope: all
+    client_visible: true
+    summary: 新增或編輯群組時，權限勾選不再被系統預設鎖定，管理者可自由調整。原本被鎖定的群組請重新確認權限設定。
+    source: [e5f6a7b]
+  - title: 通知重送時間顯示錯誤修正
+    type: fix
+    module: 通知
+    customer_scope: all
+    client_visible: true
+    summary: 修正信件按下「重送」後，顯示的重新發送時間不正確的問題。
+    source: [f6a7b8c]
+    pbi: ['20290']
