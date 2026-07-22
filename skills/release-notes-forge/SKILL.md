@@ -84,8 +84,17 @@ Curation rules:
 - **Drop pure-internal** work (build/CI/tests/refactor) and **feature-flagged /
   engineering-mode experiments not yet enabled for customers** (e.g. a Passkey
   spike behind an engineering toggle is internal until it actually ships to users).
-- Set **`audience: admin`** for capabilities only an admin sees, so sales don't
-  present them as general-user features.
+- **`audience` is product-specific — declared in config `audiences:`.** Only set
+  `audience` to a value listed there; if the list is empty the product has no
+  visibility tiers (e.g. everything is governed by a permission registry) so
+  **never tag audience**. Treat a product's *engineering-mode / RD-internal* tier
+  as not-yet-shipped → **drop** (same as any feature-flagged experiment), don't
+  emit it as an audience.
+- **Foreign products (`foreign_products:` in config).** When repos are shared, this
+  repo's history contains other products' work. A change that belongs to a listed
+  foreign product is **not** this product's release note — **drop it by default**
+  (report what you dropped as foreign). Keep it only if it lands in shared
+  functionality this product's users also see; if unsure, `customer_scope: review`.
 - Always emit a file per version, even if `entries: []`.
 
 **`module` — reuse the controlled vocabulary (kills drift).** The config's
@@ -142,6 +151,8 @@ tag_pattern: '^v3\.\d{4}\.\d+$'       # base version tags only
 has_customers: true                   # per-customer builds?
 customer_suffix_pattern: '_(?P<customer>[a-z0-9]+)$'
 known_customers: [northwind, fabrikam, tailspin]
+audiences: [系統管理員]                # visibility tiers this product has; [] = none (don't tag audience)
+foreign_products: []                  # other products sharing this repo; their work is dropped from these notes
 functional_unit:
   merge_branch_include: ['^feat(ure)?/', '^fix/', '^chore/rename']
   merge_branch_exclude: ['dockerfile', 'test', 'mock', 'docs?/']
