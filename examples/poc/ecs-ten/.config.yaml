@@ -1,6 +1,6 @@
 # release-notes-forge project config — ECS Ten (v10, single SaaS deployment)
 product: ECS Ten
-repo_path: /home/hank/repo/ecs-ten
+repo_path: .   # the product repo itself — run the pipeline with $PWD at the ECS Ten checkout
 
 tag_pattern: '^v10\.\d{4}\.\d+$'
 

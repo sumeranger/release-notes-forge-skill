@@ -47,7 +47,7 @@ release-notes/
 
 ## Stage ① — extract
 
-`python3 <plugin>/scripts/extract.py --config release-notes/.config.yaml --out release-notes/raw`
+`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/extract.py --config release-notes/.config.yaml --out release-notes/raw`
 
 Pulls **functional units** (not raw commits) per version: merged feature/fix
 branches + PBI-tagged commits, filtered by `.config.yaml`. Deterministic, no AI.
@@ -89,7 +89,7 @@ Curation rules:
 
 ## Stage ②·5 — back-fill PBI (optional, automatic)
 
-`python3 <plugin>/scripts/backfill_pbi.py --config release-notes/.config.yaml --data release-notes/data`
+`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/backfill_pbi.py --config release-notes/.config.yaml --data release-notes/data`
 
 Resolves each entry's `source` commits and attaches any numeric PBI id found in
 the messages, so cards show a `#PBI` badge sales cross-reference. Idempotent;
@@ -97,7 +97,7 @@ entries whose commits carried no PBI simply get none.
 
 ## Stage ③ — render
 
-`python3 <plugin>/scripts/render.py --config release-notes/.config.yaml --data release-notes/data --out release-notes/site/index.html`
+`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/render.py --config release-notes/.config.yaml --data release-notes/data --out release-notes/site/index.html`
 
 One self-contained HTML: version-range picker, customer/module/type filters,
 search, behavior-change highlighting, admin/PBI badges, and **export current

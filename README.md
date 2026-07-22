@@ -22,27 +22,40 @@ not where they don't (hand-editing HTML).
 
 ## Install
 
+The canonical source is the remote git repo. Clone it (to any location you like),
+then register the clone as a marketplace — `/plugin marketplace add` does not
+accept `ssh://` URLs, so the two-step clone-then-add is required; the clone is
+just a local checkout of the remote, not a local-only origin.
+
 ```bash
-git clone <this-repo> ~/repo/release-notes-forge
+# Step 1 (shell): clone the remote to a stable location
+git clone ssh://git@gitlab.webpat.co:2222/hank.hsueh/release-notes-forge.git \
+  <path-of-your-choice>
 ```
 
 ```
-/plugin marketplace add ~/repo/release-notes-forge
+# Step 2 (Claude Code): add the clone + install
+/plugin marketplace add <path-of-your-choice>
 /plugin install release-notes-forge@release-notes-forge
 ```
+
+Update later: `git pull` in the clone, then `/plugin update`.
 
 Then, from any product repo, invoke the `release-notes-forge` skill (or ask
 Claude to "prepare client release notes for <version range>").
 
 ## Usage (run with $PWD at the product repo)
 
+`${CLAUDE_PLUGIN_ROOT}` is set by Claude Code to the installed plugin's path — no
+machine-specific path is baked in anywhere.
+
 ```bash
-P=~/repo/release-notes-forge   # plugin root
-python3 $P/scripts/extract.py      --config release-notes/.config.yaml --out  release-notes/raw
+P="${CLAUDE_PLUGIN_ROOT}"   # resolved by Claude Code at run time
+python3 "$P/scripts/extract.py"      --config release-notes/.config.yaml --out  release-notes/raw
 # … AI drafts release-notes/data/*.yaml, a human reviews …
-python3 $P/scripts/backfill_pbi.py --config release-notes/.config.yaml --data release-notes/data
-python3 $P/scripts/render.py       --config release-notes/.config.yaml --data release-notes/data \
-                                   --out release-notes/site/index.html
+python3 "$P/scripts/backfill_pbi.py" --config release-notes/.config.yaml --data release-notes/data
+python3 "$P/scripts/render.py"       --config release-notes/.config.yaml --data release-notes/data \
+                                     --out release-notes/site/index.html
 ```
 
 ## Portability

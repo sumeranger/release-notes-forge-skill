@@ -1,6 +1,6 @@
 # release-notes-forge project config — ECS Core (v8, multi-tenant)
 product: ECS Core
-repo_path: /home/hank/repo/ecscore
+repo_path: .   # the product repo itself — run the pipeline with $PWD at the ECS Core checkout
 
 # base version tags only (customer-suffix tags like v8.2607.3_ltc are derived)
 tag_pattern: '^v8\.\d{4}\.\d+$'
