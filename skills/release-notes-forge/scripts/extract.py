@@ -30,9 +30,11 @@ def git(repo: str, *args: str) -> str:
 #   Merge branch 'fix/foo' into develop
 #   Merge feature/bar into develop
 #   Merge feature/baz: 到期風險 Dashboard   (ecs-ten inline description)
+#   Merge: AI 合約審閱助手 POC               (ecs-ten bare-colon, no branch name)
 MERGE_RE = re.compile(
-    r"^Merge\s+(?:branch\s+)?'?(?P<branch>[^'\s:]+)'?"
-    r"(?:\s+into\s+\S+)?(?::\s*(?P<desc>.+))?$"
+    r"^Merge"
+    r"(?:\s+(?:branch\s+)?'?(?P<branch>[^'\s:]+)'?(?:\s+into\s+\S+)?)?"
+    r"(?::\s*(?P<desc>.+))?$"
 )
 
 
@@ -69,10 +71,15 @@ def units_between(repo: str, prev: str | None, tag: str, cfg: dict) -> list[dict
     inc = [re.compile(p) for p in fu.get("merge_branch_include", [])]
     exc = [re.compile(p) for p in fu.get("merge_branch_exclude", [])]
     pbi = re.compile(fu["pbi_pattern"]) if fu.get("pbi_pattern") else None
+    conv_types = fu.get("include_conventional_types") or []
+    conv = re.compile(r"^(?:" + "|".join(conv_types) + r")(?:\([^)]*\))?!?:") \
+        if conv_types else None
     rng = f"{prev}..{tag}" if prev else tag
 
     units: list[dict] = []
     seen_branch: set[str] = set()
+    seen_hash: set[str] = set()
+    branch_commits: set[str] = set()  # full hashes that arrived via a topic branch
 
     # 1) merged feature/fix branches -> strongest functional-unit signal
     merges = git(repo, "log", rng, "--merges",
@@ -85,20 +92,36 @@ def units_between(repo: str, prev: str | None, tag: str, cfg: dict) -> list[dict
         m = MERGE_RE.match(subj.strip())
         if not m:
             continue
-        branch = m.group("branch")
-        norm = re.sub(r"^worktree-", "", branch)  # strip auto-worktree prefix
-        if not any(r.search(norm) for r in inc):
+        branch = m.group("branch")            # may be None ('Merge: <desc>')
+        desc = (m.group("desc") or "").strip()
+        # Skip structural mainline merges (e.g. 'Merge branch develop' onto master,
+        # or a bare 'Merge' with no topic) — their side is the trunk, not a branch.
+        if branch in ("develop", "master") or (not branch and not desc):
             continue
-        if any(r.search(norm) for r in exc):
+        norm = re.sub(r"^worktree-", "", branch) if branch else ""
+        # Record commits that arrived via this topic merge so the direct-commit
+        # scan (block 3) doesn't re-surface them.
+        if conv:
+            parents = git(repo, "rev-list", "--parents", "-n", "1", h).split()
+            if len(parents) >= 3:
+                for sh in git(repo, "rev-list", f"{parents[1]}..{parents[2]}").split():
+                    branch_commits.add(sh)
+        # Capture as a unit: a named branch matching include (and not exclude), OR a
+        # 'Merge: <desc>' topic merge (no branch name but carries a description).
+        included = bool(branch) and any(r.search(norm) for r in inc) \
+            and not any(r.search(norm) for r in exc)
+        desc_merge = (not branch) and bool(desc)
+        if not (included or desc_merge):
             continue
-        if branch in seen_branch:
-            continue
-        seen_branch.add(branch)
+        if branch:
+            if branch in seen_branch:
+                continue
+            seen_branch.add(branch)
         units.append({
             "hash": h,
             "kind": "merge",
-            "branch": branch,
-            "merge_desc": (m.group("desc") or "").strip(),
+            "branch": branch or "",
+            "merge_desc": desc,
             "body": body.strip()[:400],
         })
 
@@ -115,6 +138,27 @@ def units_between(repo: str, prev: str | None, tag: str, cfg: dict) -> list[dict
                 units.append({
                     "hash": h, "kind": "pbi", "subject": subj.strip(),
                 })
+                seen_hash.add(h)
+
+    # 3) direct conventional-commit fixes/features committed straight to the trunk
+    #    (no merge, no PBI). Exclude commits that arrived via a topic branch (block 1
+    #    recorded them) — those are already covered by their merge unit. What remains
+    #    was committed directly, and would otherwise be silently missed.
+    if conv:
+        commits = git(repo, "log", rng, "--no-merges",
+                      "--pretty=format:%h\x1f%H\x1f%s\x1e")
+        for rec in commits.split("\x1e"):
+            rec = rec.strip()
+            if not rec:
+                continue
+            h, full, subj = (rec.split("\x1f") + ["", "", ""])[:3]
+            if h in seen_hash or full in branch_commits:
+                continue
+            if conv.match(subj.strip()):
+                units.append({
+                    "hash": h, "kind": "commit", "subject": subj.strip(),
+                })
+                seen_hash.add(h)
 
     return units
 
