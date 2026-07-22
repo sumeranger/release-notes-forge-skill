@@ -385,12 +385,16 @@ def main() -> int:
     ap.add_argument("--config", required=True)
     ap.add_argument("--data", required=True, help="data/ dir with <version>.yaml")
     ap.add_argument("--out", required=True, help="output .html path")
+    ap.add_argument("--standalone", action="store_true",
+                    help="emit a full HTML document (for hosting / opening directly); "
+                         "default is content-only for an Artifact wrapper")
     args = ap.parse_args()
 
     cfg = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
     versions = load_versions(Path(args.data))
+    product = cfg.get("product", "Product")
     payload = {
-        "product": cfg.get("product", "Product"),
+        "product": product,
         "has_customers": bool(cfg.get("has_customers", False)),
         "known_customers": cfg.get("known_customers", []),
         "versions": versions,
@@ -399,6 +403,11 @@ def main() -> int:
     # guard against </script> breaking the inline data island
     data_json = data_json.replace("</", "<\\/")
     html = TEMPLATE.replace("__DATA_JSON__", data_json)
+    if args.standalone:
+        title = f"{product} 版本變動說明"
+        html = ('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">'
+                '<meta name="viewport" content="width=device-width,initial-scale=1">'
+                f"<title>{title}</title></head><body>{html}</body></html>")
     Path(args.out).write_text(html, encoding="utf-8")
     n = sum(len(v["entries"]) for v in versions)
     print(f"Rendered {args.out}: {len(versions)} versions, {n} entries")

@@ -7,7 +7,10 @@ language, filtered to what that customer actually gets.
 
 ## 👀 Live preview
 
-**[Open the interactive demo →](https://claude.ai/code/artifact/14fec140-0339-42a1-920f-b1b7f04074f6)**
+A **GitLab Pages** demo is published from `examples/demo/` on every push to the
+default branch — anyone who can reach this GitLab can open it (same login you
+already use for the code; no external account). Find the URL under the project's
+**Deploy → Pages** after the first pipeline runs.
 
 See what the skill produces before you install: pick a version range, filter by
 customer / module / change-type, and export a client-ready HTML. The demo uses
@@ -15,7 +18,7 @@ customer / module / change-type, and export a client-ready HTML. The demo uses
 customers) — it showcases every feature: ⚠️ behaviour-change highlighting,
 🔒 admin-only badges, #PBI cross-reference badges, per-customer scoping, and
 behind-the-scenes ("幕後強化") entries. The rendered file also lives in the repo
-at [`examples/demo/preview.html`](examples/demo/preview.html).
+at [`examples/demo/preview.html`](examples/demo/preview.html) for offline viewing.
 
 ## Why
 
