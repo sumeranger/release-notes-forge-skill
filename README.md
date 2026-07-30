@@ -70,6 +70,12 @@ python3 "$S/scripts/render.py"       --config release-notes/.config.yaml --data 
                                      --out release-notes/site/index.html
 ```
 
+Curation only ever touches versions with **no** `data/<version>.yaml`. A version
+that already has one has been human-reviewed and is **sealed** — `extract.py`
+skips it (`[sealed ✓ curated — skipped]`) so the AI cannot rewrite approved
+customer-facing text or "fill gaps" the reviewer left on purpose. Re-open one
+deliberately with `--recurate v8.2607.1` (or `--recurate all`).
+
 ## Portability
 
 Everything project-specific lives in the product repo's
@@ -88,3 +94,10 @@ cross-reference badges · **export current view** as a standalone HTML to hand a
 client (client-side, data never leaves).
 
 See `skills/release-notes-forge/SKILL.md` for the full pipeline and schema.
+
+## Version history
+
+| version | change |
+|---|---|
+| 1.1.0 | **Curated versions are sealed** — `extract.py` skips any version with an existing `data/<v>.yaml` (and clears stale raw), so curation never rewrites human-reviewed text; `--recurate <tags>\|all` re-opens one on request. |
+| 1.0.0 | Initial: extract → curate → render (HTML + Markdown), controlled `modules:` vocabulary, `foreign_products:`, internal entries hidden-by-default with a viewer toggle. |

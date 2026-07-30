@@ -7,6 +7,13 @@ about -- roughly one merged feature/fix branch or one PBI-tagged commit -- NOT a
 raw commit. Output is JSON the curation stage (AI draft + human review) turns
 into data/<version>.yaml.
 
+Versions already curated are SEALED: if data/<tag>.yaml exists, this stage skips
+the tag entirely (and removes any stale raw/<tag>.json). A reviewed file is a
+decision -- `entries: []` means "reviewed, nothing to tell customers", and units
+absent from it were left out on purpose. Only an explicit --recurate <tags>
+re-opens one, which the agent may pass only when the human names the version or
+range. This is what keeps curation from drifting back over reviewed text.
+
 Project-specific rules (tag pattern, branch include/exclude, PBI pattern,
 customer detection) live in the project's .config.yaml, never here -- that is
 what makes the skill portable across ecscore / ecs-ten / any repo.
@@ -167,6 +174,13 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
     ap.add_argument("--out", required=True, help="output dir for raw/<version>.json")
+    ap.add_argument("--data", default=None,
+                    help="curated data dir; a version with data/<tag>.yaml is "
+                         "SEALED and skipped (default: <out>/../data)")
+    ap.add_argument("--recurate", default="",
+                    help="comma-separated tags (or 'all') to extract even though "
+                         "they are sealed — only when the human explicitly asks "
+                         "to re-curate that version/range")
     args = ap.parse_args()
 
     cfg = load_config(args.config)
@@ -178,14 +192,34 @@ def main() -> int:
 
     outdir = Path(args.out)
     outdir.mkdir(parents=True, exist_ok=True)
+    datadir = Path(args.data) if args.data else outdir.parent / "data"
+
+    # A version whose data/<tag>.yaml exists has been through human review; its
+    # content -- including `entries: []` and the units the reviewer deliberately
+    # left out -- is a decision, not a gap. Extract refuses to re-open it so the
+    # curation stage cannot silently rewrite reviewed customer-facing text.
+    unlock = {t.strip() for t in args.recurate.split(",") if t.strip()}
+    unlock_all = "all" in unlock
+    sealed = {
+        t for t in tags
+        if (datadir / f"{t}.yaml").exists() and not (unlock_all or t in unlock)
+    }
 
     prev = git(repo, "describe", "--tags", "--abbrev=0", tags[0] + "^").strip() \
         if tags else None
     print(f"Product: {cfg.get('product')}  versions: {len(tags)}  "
           f"({tags[0]} .. {tags[-1]}), baseline prev={prev}")
 
+    pending: list[str] = []
     for i, tag in enumerate(tags):
         p = prev if i == 0 else tags[i - 1]
+        if tag in sealed:
+            # drop any raw left by an earlier run so nothing invites re-curation
+            stale = outdir / f"{tag}.json"
+            if stale.exists():
+                stale.unlink()
+            print(f"  {tag:16} [sealed ✓ curated — skipped]")
+            continue
         units = units_between(repo, p, tag, cfg)
         payload = {
             "version": tag,
@@ -197,7 +231,15 @@ def main() -> int:
         }
         (outdir / f"{tag}.json").write_text(
             json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        pending.append(tag)
         print(f"  {tag:16} <- {p or '(root)':16} units={len(units)}")
+
+    if pending:
+        print(f"→ {len(pending)} version(s) to curate: {', '.join(pending)}"
+              f"  ({len(sealed)} sealed)")
+    else:
+        print(f"→ nothing to curate — all {len(sealed)} version(s) in range are "
+              f"sealed. data/ is up to date; re-render only.")
     return 0
 
 

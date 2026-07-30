@@ -1,6 +1,6 @@
 ---
 name: release-notes-forge
-version: 1.0.0
+version: 1.1.0
 description: >
   Turn a product repo's git version tags into curated, client-facing release
   notes. Invoke when someone needs "what changed between versions" written for
@@ -57,12 +57,65 @@ Emits `raw/<version>.json`. The `feat/* fix/*` merge branches (merged `--no-ff`)
 are the natural feature boundaries; include/exclude patterns drop plumbing
 (dockerfile, tests, mocks, CI, docs).
 
+**Curated versions are sealed — extract skips them.** A version with an existing
+`data/<version>.yaml` has been through human review, so extract prints
+`[sealed ✓ curated — skipped]`, writes no raw for it, and deletes a stale
+`raw/<version>.json` from an earlier run. You therefore only ever see raw for
+versions that still need curating; when everything in range is sealed it says so
+and there is nothing to do.
+
+## The sealing rule (read before touching `data/`)
+
+**An existing `data/<version>.yaml` is frozen. Never read, edit, add to, or "fill
+gaps in" it.** The reviewed file is a *decision*, and that includes what is
+*not* in it:
+
+- `entries: []` means **"reviewed — nothing worth telling customers"**. It does
+  not mean "not done yet".
+- A unit present in git but absent from the YAML was **left out on purpose**. The
+  raw-vs-data difference is the *product* of human review, not a gap in it.
+
+So **never diff raw against `data/` hunting for missed units**, and never patch an
+old version because a commit looks customer-relevant. Silently rewriting reviewed
+customer-facing text is the worst failure this skill can have: sales may hand a
+client wording nobody approved, and it recurs on every invocation. A genuine
+omission staying frozen is recoverable any time by asking; unreviewed text
+reaching a customer is not.
+
+**Curate only versions that have no `data/` file.** Re-open a sealed version
+*only* when the human explicitly names it — "re-curate v8.2605.x", "redo
+v8.2607.1":
+
+```bash
+python3 scripts/extract.py --config … --out … --recurate v8.2607.1   # or: --recurate all
+```
+
+Absent that explicit instruction, `--recurate` is off limits. (The human can also
+simply delete the YAML.) Mechanical stages are **not** restricted —
+`backfill_pbi.py` and `render.py` are deterministic and idempotent, so they always
+process every version. What is frozen is *AI judgement*, not recomputation.
+
+### "update" / "refresh" with no new version
+
+`update` means: fetch tags → curate each base tag that has **no** `data/` file →
+re-render. If there are none, say so plainly and stop:
+
+> 已 fetch tags：最新 base tag 仍是 vX.Y.Z。無待策展版本。無事可做。
+
+Do **not** survey, list, or comment on what older versions left out — report no
+raw-vs-data difference unless the human asks for an audit. Volunteering that list
+is how an agent talks itself into editing sealed files.
+
 ## Stage ② — curate (the value stage)
 
 For each `raw/<version>.json`, draft `data/<version>.yaml`, translating
 engineering language to business language and classifying each entry. **Then a
 human (PM / sales) reviews.** Never auto-publish without review. Read commit
 bodies with `git -C <repo_path> show <hash>` when a unit is unclear.
+
+`raw/` holds *only* versions that still need curating (sealed ones are skipped
+upstream), so every file you find there is yours to draft — and if `raw/` is
+empty, curation is done, not pending.
 
 Per-entry schema:
 
