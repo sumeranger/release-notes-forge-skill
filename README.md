@@ -99,6 +99,7 @@ See `skills/release-notes-forge/SKILL.md` for the full pipeline and schema.
 
 | version | change |
 |---|---|
+| 1.2.1 | Fix: `backfill_pbi.py` ignored the project's `pbi_pattern` and hardcoded `\d{4,}`, so an upstream GitHub issue quoted in a commit body (`#1553`) landed on a customer card as a PBI sales cannot look up. It now honours the configured pattern (wrapping the digit run when the pattern has no capture group), picks the digit group rather than the first non-empty one, and inserts `pbi:` textually so a one-line addition no longer reformats a human-reviewed YAML file. |
 | 1.2.0 | Range picker reads **old → new** (older version on the left, matching the arrow); title, export filename and the Markdown header follow the same direction. Internal/engineering cards get a distinct look when revealed — hatched background, muted left edge and an 「內部」 corner tag — so they never read as customer-facing at a glance. |
 | 1.1.1 | Fix: a first version tag with no earlier tag (root-commit tag, or untagged history before it) crashed the run — it now means "from the repo's start". Diagnostics: a `range` bound matching no tag warns instead of silently widening to every version, and "no tags" says which pattern missed which tags. |
 | 1.1.0 | **Curated versions are sealed** — `extract.py` skips any version with an existing `data/<v>.yaml` (and clears stale raw), so curation never rewrites human-reviewed text; `--recurate <tags>\|all` re-opens one on request. |
