@@ -33,6 +33,32 @@ def git(repo: str, *args: str) -> str:
     return out.stdout
 
 
+def git_ok(repo: str, *args: str) -> str | None:
+    """Run git, returning None instead of raising when the command fails.
+
+    For probes where "no answer" is a legitimate outcome (e.g. asking for the
+    tag before the first one, which does not exist in a young repo).
+    """
+    out = subprocess.run(
+        ["git", "-C", repo, *args], capture_output=True, text=True,
+    )
+    return out.stdout.strip() if out.returncode == 0 else None
+
+
+def baseline_prev(repo: str, first_tag: str) -> str | None:
+    """The tag preceding `first_tag`, or None to mean "from the repo's start".
+
+    Two ways there is legitimately no earlier tag, both of which used to crash
+    the whole run on a young repo:
+      * `first_tag` sits on the root commit, so `<tag>^` is not a valid object;
+      * there is history before it but nothing in it is tagged
+        ("No tags can describe …").
+    Returning None makes units_between() diff from the root commit instead,
+    which is the right reading of "everything up to the first release".
+    """
+    return git_ok(repo, "describe", "--tags", "--abbrev=0", f"{first_tag}^")
+
+
 # Merge subject shapes we must handle:
 #   Merge branch 'fix/foo' into develop
 #   Merge feature/bar into develop
@@ -49,7 +75,13 @@ def load_config(path: str) -> dict:
     return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
 
 
-def tags_in_range(repo: str, cfg: dict) -> list[str]:
+def tags_in_range(repo: str, cfg: dict) -> tuple[list[str], list[str]]:
+    """Version tags matching the config, chronologically, narrowed to `range`.
+
+    Returns (tags, warnings). A `range` bound that matches no tag is reported
+    rather than silently ignored -- quietly widening to every version is how a
+    typo'd from_tag turns into a full re-extract nobody asked for.
+    """
     pat = re.compile(cfg["tag_pattern"])
     all_tags = [t for t in git(repo, "tag").splitlines() if pat.match(t)]
     # sort by version-ish creation date
@@ -59,13 +91,23 @@ def tags_in_range(repo: str, cfg: dict) -> list[str]:
         dated.append((d, t))
     dated.sort()
     ordered = [t for _, t in dated]
+
+    warnings: list[str] = []
     rng = cfg.get("range", {})
     ft, tt = rng.get("from_tag"), rng.get("to_tag")
+    for label, bound in (("from_tag", ft), ("to_tag", tt)):
+        if bound and bound not in ordered:
+            warnings.append(
+                f"range.{label}: '{bound}' matches no tag in this repo — bound "
+                f"ignored. Check the spelling, or that the tag is fetched "
+                f"(`git fetch --tags`) and matches tag_pattern "
+                f"'{cfg['tag_pattern']}'."
+            )
     if ft and ft in ordered:
         ordered = ordered[ordered.index(ft):]
     if tt and tt in ordered:
         ordered = ordered[: ordered.index(tt) + 1]
-    return ordered
+    return ordered, warnings
 
 
 def tag_date(repo: str, tag: str) -> str:
@@ -185,9 +227,23 @@ def main() -> int:
 
     cfg = load_config(args.config)
     repo = cfg.get("repo_path", ".")
-    tags = tags_in_range(repo, cfg)
+    tags, warnings = tags_in_range(repo, cfg)
+    for w in warnings:
+        print(f"⚠ {w}", file=sys.stderr)
     if not tags:
-        print("No tags matched range", file=sys.stderr)
+        pat = cfg["tag_pattern"]
+        total = len(git(repo, "tag").splitlines())
+        print(f"✗ No version tags to extract in {Path(repo).resolve()}.\n"
+              f"  tag_pattern '{pat}' matched none of the {total} tag(s) there.",
+              file=sys.stderr)
+        if total:
+            print("  Tags present (first 10): "
+                  + ", ".join(git(repo, "tag").split()[:10]), file=sys.stderr)
+            print("  → Fix tag_pattern in the config to match how this product "
+                  "tags releases.", file=sys.stderr)
+        else:
+            print("  → This repo has no tags at all. Run `git fetch --tags`, or "
+                  "check repo_path in the config.", file=sys.stderr)
         return 1
 
     outdir = Path(args.out)
@@ -205,10 +261,10 @@ def main() -> int:
         if (datadir / f"{t}.yaml").exists() and not (unlock_all or t in unlock)
     }
 
-    prev = git(repo, "describe", "--tags", "--abbrev=0", tags[0] + "^").strip() \
-        if tags else None
+    prev = baseline_prev(repo, tags[0])
+    baseline = prev if prev else "(repo start — no earlier tag)"
     print(f"Product: {cfg.get('product')}  versions: {len(tags)}  "
-          f"({tags[0]} .. {tags[-1]}), baseline prev={prev}")
+          f"({tags[0]} .. {tags[-1]}), baseline prev={baseline}")
 
     pending: list[str] = []
     for i, tag in enumerate(tags):
