@@ -1,6 +1,6 @@
 ---
 name: release-notes-forge
-version: 1.1.1
+version: 1.2.0
 description: >
   Turn a product repo's git version tags into curated, client-facing release
   notes. Invoke when someone needs "what changed between versions" written for

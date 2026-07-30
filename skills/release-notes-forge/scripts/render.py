@@ -37,6 +37,8 @@ TEMPLATE = r"""<style>
   --improve:#0f7d8c; --improve-bg:#dcf0f2;
   --fix:#3f7d3a; --fix-bg:#e4f1e2;
   --behavior:#a6621a; --behavior-bg:#f8ecd9; --behavior-edge:#d9932e;
+  --internal-ink:#5b5470; --internal-edge:#9a90b8; --internal-line:#c9c2da;
+  --internal-bg:#f7f6fa; --internal-chip:#ebe7f3; --internal-stripe:rgba(122,110,158,.07);
   --shadow:0 1px 2px rgba(20,30,45,.06),0 4px 16px rgba(20,30,45,.05);
   --radius:10px;
   --sans:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Segoe UI",system-ui,-apple-system,sans-serif;
@@ -51,6 +53,8 @@ TEMPLATE = r"""<style>
     --improve:#5fc6c9; --improve-bg:#123236;
     --fix:#89c184; --fix-bg:#1a2f1c;
     --behavior:#e6b667; --behavior-bg:#332715; --behavior-edge:#d9932e;
+    --internal-ink:#b9b0d4; --internal-edge:#6d6390; --internal-line:#463f5c;
+    --internal-bg:#1b1a24; --internal-chip:#272334; --internal-stripe:rgba(150,138,190,.09);
     --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
   }
 }
@@ -61,6 +65,8 @@ TEMPLATE = r"""<style>
   --feature:#2f5fd0; --feature-bg:#e7edfb; --improve:#0f7d8c; --improve-bg:#dcf0f2;
   --fix:#3f7d3a; --fix-bg:#e4f1e2;
   --behavior:#a6621a; --behavior-bg:#f8ecd9; --behavior-edge:#d9932e;
+  --internal-ink:#5b5470; --internal-edge:#9a90b8; --internal-line:#c9c2da;
+  --internal-bg:#f7f6fa; --internal-chip:#ebe7f3; --internal-stripe:rgba(122,110,158,.07);
   --shadow:0 1px 2px rgba(20,30,45,.06),0 4px 16px rgba(20,30,45,.05);
 }
 :root[data-theme="dark"]{
@@ -70,6 +76,8 @@ TEMPLATE = r"""<style>
   --feature:#8fb0f2; --feature-bg:#1d2a45; --improve:#5fc6c9; --improve-bg:#123236;
   --fix:#89c184; --fix-bg:#1a2f1c;
   --behavior:#e6b667; --behavior-bg:#332715; --behavior-edge:#d9932e;
+  --internal-ink:#b9b0d4; --internal-edge:#6d6390; --internal-line:#463f5c;
+  --internal-bg:#1b1a24; --internal-chip:#272334; --internal-stripe:rgba(150,138,190,.09);
   --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
 }
 *{box-sizing:border-box}
@@ -134,9 +142,30 @@ TEMPLATE = r"""<style>
 .rnf-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
   padding:15px 17px;box-shadow:var(--shadow);position:relative}
 .rnf-card.behavior{border-left:3px solid var(--behavior-edge)}
-.rnf-card.internal{border-style:dashed;opacity:.72}
-.rnf-card.internal .rnf-hidden-flag{font-style:normal;color:var(--ink-soft);
-  background:var(--surface-2);border:1px dashed var(--line);padding:2px 8px;border-radius:6px}
+
+/* 內部／工程項目：開啟切換後與客戶項同列，必須一眼分辨得出來。
+   用「斜紋底 + 左緣灰紫 + 標籤」這組中性訊號，刻意不用橘色——橘色是
+   behavior-change 專用的客戶警示，不能被稀釋。內部項同時也可能是
+   behavior-change，故左緣色以 .internal 後置覆蓋，兩者不會互搶。 */
+.rnf-card.internal{
+  border-style:dashed;border-color:var(--internal-line);
+  border-left:3px solid var(--internal-edge);
+  background:
+    repeating-linear-gradient(135deg,
+      var(--internal-stripe) 0 6px, transparent 6px 14px),
+    var(--internal-bg);
+  box-shadow:none}
+.rnf-card.internal .rnf-title{color:var(--ink-soft)}
+.rnf-card.internal .rnf-hidden-flag{font-style:normal;font-weight:600;
+  color:var(--internal-ink);background:var(--internal-chip);
+  border:1px solid var(--internal-edge);padding:2px 8px;border-radius:6px}
+/* 卡片右上角的常駐標記，捲動時不必讀標籤也知道這區塊是內部項 */
+.rnf-card.internal::after{content:"內部";position:absolute;top:0;right:0;
+  font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--internal-ink);
+  background:var(--internal-chip);border-left:1px solid var(--internal-edge);
+  border-bottom:1px solid var(--internal-edge);
+  padding:3px 8px;border-radius:0 var(--radius) 0 8px}
+@media(max-width:520px){.rnf-card.internal::after{display:none}}
 .rnf-cardtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px}
 .rnf-type{font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;letter-spacing:.02em}
 .rnf-type.feature{color:var(--feature);background:var(--feature-bg)}
@@ -173,9 +202,11 @@ TEMPLATE = r"""<style>
     <div class="rnf-ctl">
       <label>版本區間</label>
       <div class="rnf-range">
-        <select id="rnfTo" aria-label="起始版本"></select>
-        <span>→</span>
-        <select id="rnfFrom" aria-label="結束版本"></select>
+        <!-- 舊版在左、新版在右：箭頭方向要順著「版號變大」的直覺，
+             否則使用者會以為區間選反了。state.from=較舊、state.to=較新。 -->
+        <select id="rnfFrom" aria-label="起始版本（較舊）"></select>
+        <span aria-hidden="true">→</span>
+        <select id="rnfTo" aria-label="結束版本（較新）"></select>
       </div>
     </div>
 
@@ -339,7 +370,7 @@ TEMPLATE = r"""<style>
     fv.forEach(function(v){if(v.entries.length){nVers++;}
       v.entries.forEach(function(e){nChange++;if(e.type==="behavior-change")nBehavior++;});});
 
-    $("rnfHead").textContent=state.to+" → "+state.from+" 版本變動";
+    $("rnfHead").textContent=state.from+" → "+state.to+" 版本變動";
     $("rnfSub").textContent="給客戶的重點變動總覽。橘色標記為需留意的行為/操作變更。";
     $("rnfStats").innerHTML=
        stat(nVers,"個版本")+stat(nChange,"項變動")+stat(nBehavior,"項行為變更",true);
@@ -379,7 +410,7 @@ TEMPLATE = r"""<style>
   // ----- export (做法 B) -----
   $("rnfExport").addEventListener("click",function(){
     var fv=filtered().filter(function(v){return v.entries.length;});
-    var title=DATA.product+" 版本變動說明 "+state.to+"→"+state.from;
+    var title=DATA.product+" 版本變動說明 "+state.from+"→"+state.to;
     var css=document.querySelector("style").textContent;
     var body='<div class="rnf"><main class="rnf-main" style="max-width:820px;margin:0 auto">'
       +'<h2 class="rnf-head">'+esc(title)+'</h2>'
@@ -399,7 +430,7 @@ TEMPLATE = r"""<style>
     var blob=new Blob([doc],{type:"text/html;charset=utf-8"});
     var a=document.createElement("a");
     a.href=URL.createObjectURL(blob);
-    a.download=(DATA.product.replace(/\s+/g,"")+"_"+state.to+"_"+state.from+".html");
+    a.download=(DATA.product.replace(/\s+/g,"")+"_"+state.from+"_"+state.to+".html");
     document.body.appendChild(a);a.click();document.body.removeChild(a);
     setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
   });

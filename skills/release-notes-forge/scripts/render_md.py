@@ -110,7 +110,8 @@ def main() -> int:
 
     from datetime import date
     out = [f"# {product} 版本變動說明"]
-    span = f"{hi} → {lo}" if hi != lo else hi
+    # 舊 → 新（順著版號變大的方向讀，與 HTML 的區間選擇器一致）
+    span = f"{lo} → {hi}" if hi != lo else hi
     out.append(f"版本區間 {span}｜產生日期 {date.today().isoformat()}"
                f"｜共 {len(sel)} 個版本、{n_change} 項變動"
                + (f"（含 {n_behavior} 項行為變更）" if n_behavior else ""))

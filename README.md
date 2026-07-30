@@ -99,6 +99,7 @@ See `skills/release-notes-forge/SKILL.md` for the full pipeline and schema.
 
 | version | change |
 |---|---|
+| 1.2.0 | Range picker reads **old → new** (older version on the left, matching the arrow); title, export filename and the Markdown header follow the same direction. Internal/engineering cards get a distinct look when revealed — hatched background, muted left edge and an 「內部」 corner tag — so they never read as customer-facing at a glance. |
 | 1.1.1 | Fix: a first version tag with no earlier tag (root-commit tag, or untagged history before it) crashed the run — it now means "from the repo's start". Diagnostics: a `range` bound matching no tag warns instead of silently widening to every version, and "no tags" says which pattern missed which tags. |
 | 1.1.0 | **Curated versions are sealed** — `extract.py` skips any version with an existing `data/<v>.yaml` (and clears stale raw), so curation never rewrites human-reviewed text; `--recurate <tags>\|all` re-opens one on request. |
 | 1.0.0 | Initial: extract → curate → render (HTML + Markdown), controlled `modules:` vocabulary, `foreign_products:`, internal entries hidden-by-default with a viewer toggle. |
